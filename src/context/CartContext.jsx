@@ -12,6 +12,7 @@ export const useCart = () => {
 const CartProvider = ({ children }) => {
   // Estado del carrito
   const [pizzas, setPizzas] = useState([]);
+  // const [token, setToken] = useState(() => localStorage.getItem("token"));
 
   // Función para añadir una pizza al carrito desde el componente "Home"
   const addToCart = (pizzaToAdd) => {
@@ -44,16 +45,62 @@ const CartProvider = ({ children }) => {
   // Cálculo de "total" para que pueda ser compartido
   const total = pizzas.reduce((acc, pizza) => acc + pizza.price * pizza.qty, 0);
 
+  // Función para enviar el cart al backend
+  const checkout = async () => {
+    // Validación de token de autenticación
+    const currentToken = localStorage.getItem("token");
+    if (!currentToken) {
+      alert("Debes iniciar sesión para poder procesar el pago");
+      return;
+    }
+
+    const body = {
+      // Mapea las pizzas a un formato simple (id y cantidad) para el backend
+      items: pizzas.map(({ id, qty }) => ({ id, qty })),
+    };
+
+    try {
+      // Llama al endpoint de checkout
+      const res = await fetch("http://localhost:5000/api/checkouts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${currentToken}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      // Manejo de la respuesta
+      if (res.ok) {
+        // alert("¡Compra realizada con éxito!");
+        setPizzas([]);
+        return true;
+      } else {
+        alert("Error al procesar el pago");
+      }
+    } catch (error) {
+      console.log("checkout error:", error);
+      // alert("Error al procesar el pago");
+      return false;
+    }
+  };
+
   // El objeto de valor que se compartirá con todos los consumidores
   const contextValue = {
     // El array de pizzas en el "cart"
     pizzas,
+    // Estado del array de pizzas
+    setPizzas,
     // El "total" de la compra
     total,
     // Función para agregar desde "Home"
     addToCart,
     // Función para +/- desde "Cart"
     updateQty,
+    // validación de token
+    checkout,
   };
 
   return (

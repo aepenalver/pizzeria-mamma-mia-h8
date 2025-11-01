@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
+import { useNavigate } from "react-router-dom";
+import { useUser } from "../context/UserContext";
 
 const RegisterPage = () => {
   // Estado para almacenar el valor del campo Email
@@ -10,8 +12,12 @@ const RegisterPage = () => {
   // Estado para almacenar el valor del campo Confirmar Contraseña
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const { authReq } = useUser();
+
+  const navigate = useNavigate();
+
   // Función que se ejecuta al enviar el formulario (onSubmit)
-  const validarInputs = (e) => {
+  const validarInputs = async (e) => {
     // Evita que la página se recargue al enviar el formulario
     e.preventDefault();
 
@@ -42,11 +48,18 @@ const RegisterPage = () => {
       return;
     }
 
-    alert("¡Registro Exitoso!");
-    // Limpiar el formulario
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
+    const success = await authReq(email, password, "register");
+
+    if (success) {
+      alert("¡Registro Exitoso!");
+      navigate("/");
+      // Limpiar el formulario
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+    } else {
+      alert(`¡Credenciales Inválidas!`);
+    }
   };
 
   return (

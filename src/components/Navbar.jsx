@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Button from "react-bootstrap/Button";
 import Container from "react-bootstrap/Container";
 import Navbar from "react-bootstrap/Navbar";
@@ -12,8 +11,7 @@ const NavMenu = () => {
   const { total } = useCart();
 
   // Variable autenticación
-  // const token = false;
-  const { token, setToken } = useUser();
+  const { token, logout } = useUser();
 
   // Inicialización de hook para manejar la navegación
   const navigate = useNavigate();
@@ -36,7 +34,7 @@ const NavMenu = () => {
             <Button variant="outline-light" onClick={() => navigate("/profile")}>
               🔓 Profile
             </Button>
-            <Button variant="outline-light" onClick={() => setToken(false)}>
+            <Button variant="outline-light" onClick={() => logout()}>
               🔒 Logout
             </Button>
           </>

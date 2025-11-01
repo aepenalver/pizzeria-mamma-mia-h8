@@ -3,6 +3,7 @@ import Button from "react-bootstrap/Button";
 import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
+import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
 
 const Login = () => {
@@ -11,14 +12,14 @@ const Login = () => {
   // Estado para almacenar el valor del campo de contraseña
   const [password, setPassword] = useState("");
 
-  const { setToken } = useUser();
+  const navigate = useNavigate();
+
+  const { authReq } = useUser();
 
   // Función que se ejecuta al enviar el formulario (onSubmit)
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     // Previene el comportamiento por defecto del formulario (recarga de página)
     e.preventDefault();
-    setToken({ email, password });
-
     // Validación de campos vacíos: Verifica si el email o la contraseña están vacíos
     if (!email.trim() || !password.trim()) {
       alert("Todos los campos son obligatorios");
@@ -40,9 +41,15 @@ const Login = () => {
       return;
     }
 
-    alert(`¡Bienvenido ${email}!`);
-    setEmail("");
-    setPassword("");
+    // Llamamos al contexto para obtener el token
+    const success = await authReq(email, password, "login");
+
+    if (success) {
+      alert(`¡Bienvenido ${email}!`);
+      navigate("/");
+      setEmail("");
+      setPassword("");
+    }
   };
 
   return (

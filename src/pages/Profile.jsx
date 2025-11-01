@@ -1,15 +1,22 @@
+import { useEffect } from "react";
 import Button from "react-bootstrap/Button";
 import Col from "react-bootstrap/Col";
 import Figure from "react-bootstrap/Figure";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
+import { useNavigate } from "react-router-dom";
 import user1 from "../assets/img/user1.png";
 import { useUser } from "../context/UserContext";
-import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
-  const { setToken } = useUser();
+  const { logout, getUser, user, token } = useUser();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (token) {
+      getUser(token);
+    }
+  }, [token]);
 
   return (
     <>
@@ -24,7 +31,7 @@ const Profile = () => {
               Usuario
             </Form.Label>
             <Col sm={8}>
-              <Form.Control type="text" name="user" placeholder="Nombre de Usuario" disabled />
+              <Form.Control type="text" name="user" value={user?.email || ""} disabled />
             </Col>
           </Form.Group>
           <Form.Group as={Row} className="mb-3" controlId="formHorizontalEmail">
@@ -32,15 +39,15 @@ const Profile = () => {
               Email
             </Form.Label>
             <Col sm={8}>
-              <Form.Control type="email" name="email" placeholder="nombre-de-usuario@mail.com" disabled />
+              <Form.Control type="email" name="email" value={user?.email || ""} disabled />
             </Col>
           </Form.Group>
           <Form.Group as={Row} className="mb-3">
-            <Col sm={{ span: 10, offset: 2 }} className="flex space-between">
+            <Col sm={{ span: 10, offset: 2 }} className="d-flex gap-2">
               <Button variant="dark" onClick={() => navigate("/")}>
                 🍕 Home
               </Button>
-              <Button variant="dark" type="submit" onClick={() => setToken(false)}>
+              <Button variant="dark" type="submit" onClick={logout}>
                 🔐 Cerrar sesión
               </Button>
             </Col>

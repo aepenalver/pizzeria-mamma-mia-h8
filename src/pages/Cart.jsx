@@ -4,15 +4,31 @@ import Col from "react-bootstrap/Col";
 import Container from "react-bootstrap/Container";
 import Image from "react-bootstrap/Image";
 import Row from "react-bootstrap/Row";
+import { useNavigate } from "react-router-dom";
 import NavMenu from "../components/Navbar";
 import { useCart } from "../context/CartContext";
 import convertedAmount from "../utils/convert";
-import { useUser } from "../context/UserContext";
 
 const Cart = () => {
-  const { pizzas, total, updateQty } = useCart();
+  const { pizzas, total, updateQty, checkout } = useCart();
 
-  const { token } = useUser();
+  const navigate = useNavigate();
+
+  // Función para procesar el pago
+  const processPayment = async () => {
+    // Función de checkout del contexto
+    // await checkout();
+    // navigate("/");
+    const success = await checkout();
+    if (success) {
+      alert("¡Compra realizada con éxito!");
+      navigate("/");
+    } else {
+      alert("Error al procesar el pago");
+    }
+  };
+
+  const isPaymentDisabled = pizzas.length === 0 || !localStorage.getItem("token");
 
   return (
     <>
@@ -62,7 +78,7 @@ const Cart = () => {
           {/* "Total" formateado */}
           <p className="fs-3 fw-bold">Total: ${convertedAmount(total)}</p>
           {/* Botón deshabilitado si no hay ítems. */}
-          <Button variant="dark" disabled={pizzas.length === 0 || !token}>
+          <Button variant="dark" disabled={isPaymentDisabled} onClick={processPayment}>
             Pagar
           </Button>
         </Container>

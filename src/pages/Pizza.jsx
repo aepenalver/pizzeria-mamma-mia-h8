@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import NavMenu from "../components/Navbar";
-import NotFound from "../pages/NotFound";
 import PizzaDetails from "../components/PizzaDetails";
 import { useAPI } from "../context/ApiContext";
+import NotFound from "../pages/NotFound";
 
 const Pizza = () => {
   // Estado local para la pizza específica que se va a mostrar
